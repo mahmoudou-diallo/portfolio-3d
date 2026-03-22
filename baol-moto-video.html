@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAOL MOTO — Dakar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Barlow:wght@300;400;500&display=swap');
+
+:root{
+  --black:#06050a; --smoke:#0f0d0a;
+  --sand:#e8d4a0; --dust:#c4a55e; --rust:#c8441a;
+  --muted:rgba(232,212,160,.42); --dim:rgba(232,212,160,.16); --bord:rgba(232,212,160,.09);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Barlow',sans-serif;background:var(--black);color:var(--sand);overflow-x:hidden;cursor:none}
+body::after{content:'';position:fixed;inset:0;z-index:1000;pointer-events:none;opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:220px}
+
+/* CURSOR */
+#cur{position:fixed;width:10px;height:10px;background:var(--rust);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:screen;transition:width .14s,height .14s,border-radius .2s}
+#cur-o{position:fixed;width:36px;height:36px;border:1px solid rgba(200,68,26,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .07s,top .07s}
+body.hov #cur{width:32px;height:32px;border-radius:3px;background:var(--dust)}
+body.hov #cur-o{opacity:0}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--rust),var(--dust));z-index:9999;transform-origin:left;transform:scaleX(0);box-shadow:0 0 10px var(--rust)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;justify-content:space-between;padding:22px 52px;transition:.4s}
+nav.scrolled{background:rgba(6,5,10,.93);backdrop-filter:blur(26px);border-bottom:1px solid var(--bord)}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:25px;letter-spacing:.1em;color:var(--sand);text-decoration:none}
+.logo em{color:var(--rust);font-style:normal}
+.logo sup{font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.22em;color:var(--rust);font-weight:500;margin-left:5px;vertical-align:super}
+.nav-r{display:flex;align-items:center;gap:32px}
+.nav-r a{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:.2s}
+.nav-r a:hover{color:var(--sand)}
+.nav-cta{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:.08em;color:var(--rust)!important;border:1px solid rgba(200,68,26,.35);padding:6px 18px;border-radius:2px}
+.nav-cta:hover{background:rgba(200,68,26,.14)!important}
+
+/* ══════════════════════════════════════
+   HERO — VIDÉO PLEIN ÉCRAN
+══════════════════════════════════════ */
+#hero{position:relative;height:100vh;overflow:hidden}
+
+/* VIDEO BG */
+.hero-video-wrap{position:absolute;inset:0;z-index:0}
+#hero-video{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center center;
+  display:block;
+}
+
+/* overlays */
+.hero-grad-left{
+  position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    to right,
+    rgba(6,5,10,.95) 0%,
+    rgba(6,5,10,.82) 30%,
+    rgba(6,5,10,.45) 58%,
+    rgba(6,5,10,.1) 80%,
+    transparent 100%
+  );
+}
+.hero-grad-bottom{
+  position:absolute;bottom:0;left:0;right:0;height:40%;z-index:1;
+  background:linear-gradient(to top,rgba(6,5,10,1) 0%,rgba(6,5,10,.5) 50%,transparent 100%);
+}
+.hero-vignette{
+  position:absolute;inset:0;z-index:1;
+  background:radial-gradient(ellipse 120% 100% at 70% 50%, rgba(200,68,26,.2) 0%, transparent 65%);
+  animation:vigAnim 5s ease-in-out infinite;
+}
+@keyframes vigAnim{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* Sound/mute button */
+.hero-sound{
+  position:absolute;bottom:32px;right:7vw;z-index:4;
+  background:rgba(6,5,10,.7);border:1px solid var(--bord);
+  color:var(--muted);font-family:'Barlow Condensed',sans-serif;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  padding:8px 16px;cursor:pointer;transition:.2s;
+  display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px);
+}
+.hero-sound:hover{color:var(--sand);border-color:rgba(232,212,160,.25)}
+.sound-icon{font-size:14px}
+
+/* CONTENT */
+.hero-content{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;
+  justify-content:center;
+  padding:0 7vw;
+  max-width:700px;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:500;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--rust);
+  margin-bottom:22px;opacity:0;animation:fadeUp .6s .3s forwards;
+}
+.hero-tag::before{content:'';width:32px;height:2px;background:var(--rust)}
+.htdot{width:6px;height:6px;border-radius:50%;background:var(--dust);animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.65)}}
+
+h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(72px,11.5vw,185px);
+  line-height:.87;letter-spacing:-.01em;
+  color:var(--sand);
+  opacity:0;animation:fadeUp .8s .45s cubic-bezier(.16,1,.3,1) forwards;
+  text-shadow:0 4px 60px rgba(200,68,26,.45),0 0 120px rgba(200,68,26,.15);
+}
+h1 .stk{-webkit-text-stroke:1.5px rgba(232,212,160,.28);color:transparent}
+h1 .red{color:var(--rust)}
+
+.hero-sep{
+  width:60px;height:3px;
+  background:linear-gradient(90deg,var(--rust),var(--dust));
+  margin:22px 0;
+  opacity:0;animation:fadeUp .7s .6s forwards;
+}
+.hero-sub{
+  font-size:15px;font-weight:300;color:var(--muted);
+  line-height:1.72;max-width:370px;
+  opacity:0;animation:fadeUp .7s .65s forwards;
+}
+.hero-sub strong{color:var(--sand);font-weight:400}
+.hero-btns{
+  margin-top:34px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  opacity:0;animation:fadeUp .7s .8s forwards;
+}
+.btn-main{
+  font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.1em;
+  padding:13px 40px;background:var(--rust);color:var(--sand);
+  border:none;cursor:pointer;
+  clip-path:polygon(8px 0%,100% 0%,calc(100% - 8px) 100%,0% 100%);
+  transition:background .2s,transform .15s;text-decoration:none;display:inline-block;
+}
+.btn-main:hover{background:#d55520;transform:translateY(-2px)}
+.btn-ghost{
+  font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  text-decoration:none;border-bottom:1px solid rgba(232,212,160,.25);padding-bottom:2px;transition:.2s;
+}
+.btn-ghost:hover{color:var(--sand);border-color:var(--dust)}
+
+/* Stats bottom right */
+.hero-stats{
+  position:absolute;right:7vw;bottom:8vh;z-index:2;
+  display:flex;gap:44px;
+  opacity:0;animation:fadeUp .7s 1s forwards;
+}
+.hs .n{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:.04em;color:var(--sand);line-height:1;text-shadow:0 2px 20px rgba(200,68,26,.4)}
+.hs .n sup{font-size:22px;color:var(--rust)}
+.hs .l{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+
+/* Scroll cue */
+.scroll-cue{
+  position:absolute;left:50%;bottom:28px;transform:translateX(-50%);z-index:2;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  opacity:0;animation:fadeIn .8s 1.4s forwards;pointer-events:none;
+}
+.scroll-cue span{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.sb{width:1px;height:44px;background:var(--dim);overflow:hidden;position:relative}
+.sb::after{content:'';position:absolute;inset:0;background:var(--dust);animation:drop 1.8s ease-in-out infinite}
+@keyframes drop{0%{transform:translateY(-100%)}100%{transform:translateY(200%)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ══ MARQUEE ══ */
+.mq{overflow:hidden;border-top:1px solid var(--bord);border-bottom:1px solid var(--bord);padding:12px 0;background:var(--smoke);position:relative;z-index:2}
+.mq-t{display:flex;white-space:nowrap;animation:mqs 24s linear infinite}
+.mq-i{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:.18em;color:var(--muted);padding:0 28px;display:inline-flex;align-items:center;gap:28px}
+.mq-i::after{content:'●';font-size:5px;color:var(--rust)}
+@keyframes mqs{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ══ CATALOGUE ══ */
+#catalogue{padding:100px 7vw;position:relative;z-index:2}
+.sl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--rust);display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sl::before{content:'';width:24px;height:2px;background:var(--rust)}
+.st{font-family:'Bebas Neue',sans-serif;font-size:clamp(44px,5vw,68px);letter-spacing:.02em;line-height:1;color:var(--sand)}
+.st em{font-style:normal;color:var(--rust)}
+.cat-h{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:52px}
+.see-all{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none;border-bottom:1px solid var(--bord);padding-bottom:2px;transition:.2s}
+.see-all:hover{color:var(--sand);border-color:var(--dust)}
+
+/* Grid */
+.pg{display:grid;grid-template-columns:1.45fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:3px}
+.pc{position:relative;overflow:hidden;background:var(--smoke);border:1px solid var(--bord);cursor:pointer;transition:border-color .3s}
+.pc:hover{border-color:rgba(232,212,160,.2)}
+.pc.big{grid-row:span 2}
+
+/* card video */
+.pc-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.16,1,.3,1);transform:scale(1.04);filter:saturate(1.1) brightness(.65)}
+.pc:hover .pc-video{transform:scale(1.1);filter:saturate(1.3) brightness(.8)}
+
+/* card overlay */
+.pc::after{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(6,5,10,.97) 0%,rgba(6,5,10,.3) 50%,transparent 100%);transition:.3s}
+.pc:hover::after{background:linear-gradient(to top,rgba(6,5,10,.99) 0%,rgba(6,5,10,.5) 65%,rgba(200,68,26,.06) 100%)}
+
+.pc-info{position:absolute;bottom:0;left:0;right:0;z-index:2;padding:20px}
+.pc-badge{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:9px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--rust);background:rgba(200,68,26,.14);border:1px solid rgba(200,68,26,.28);padding:3px 10px;margin-bottom:9px}
+.pc-name{font-family:'Bebas Neue',sans-serif;font-size:clamp(18px,2.2vw,30px);letter-spacing:.04em;color:var(--sand);line-height:1;transition:.2s}
+.pc:hover .pc-name{color:#fff}
+.pc-specs{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.06em;color:var(--muted);margin-top:5px;opacity:0;transform:translateY(6px);transition:.3s}
+.pc:hover .pc-specs{opacity:1;transform:none}
+.pc-bot{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.pc-price{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:700;color:var(--sand)}
+.pc-price span{font-size:11px;font-weight:400;color:var(--muted);margin-left:3px}
+.pc-btn{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--rust);border:1px solid rgba(200,68,26,.35);padding:6px 13px;background:transparent;cursor:pointer;transition:.2s}
+.pc-btn:hover{background:rgba(200,68,26,.18);border-color:var(--rust)}
+
+/* ══ FEATURES ══ */
+#features{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bord);position:relative;z-index:2;border-top:1px solid var(--bord)}
+.feat{background:var(--black);padding:40px 28px;transition:.25s;cursor:default}
+.feat:hover{background:var(--smoke)}
+.feat-n{font-family:'Bebas Neue',sans-serif;font-size:50px;letter-spacing:.04em;color:var(--rust);opacity:.6;line-height:1}
+.feat-t{font-family:'Barlow Condensed',sans-serif;font-size:18px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sand);margin:12px 0 8px}
+.feat-b{font-size:13px;font-weight:300;color:var(--muted);line-height:1.6}
+
+/* ══ SHOWROOM VIDEO IMMERSIF ══ */
+#showroom{position:relative;z-index:2;height:280vh}
+.sh-sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+
+/* video background */
+.sh-video-wrap{position:absolute;inset:0;z-index:0}
+#sh-video{width:100%;height:100%;object-fit:cover;filter:saturate(1.15) brightness(.5)}
+
+.sh-ov{position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(6,5,10,.88) 0%,rgba(6,5,10,.55) 40%,rgba(200,68,26,.1) 70%,rgba(6,5,10,.72) 100%)}
+.sh-glow{position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 70% 60% at 60% 55%,rgba(200,68,26,.3) 0%,transparent 65%);animation:vigAnim 3.5s ease-in-out infinite}
+
+/* UI */
+.sh-ui{position:absolute;z-index:3;pointer-events:none;bottom:12vh;left:7vw;max-width:560px}
+.sh-lbl{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--rust);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sh-lbl::before{content:'';width:22px;height:2px;background:var(--rust)}
+.sh-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,8.5vw,118px);letter-spacing:.01em;line-height:.9;color:var(--sand);text-shadow:0 2px 40px rgba(200,68,26,.4)}
+.sh-h .o{-webkit-text-stroke:1.5px rgba(232,212,160,.22);color:transparent}
+.sh-p{font-size:14px;font-weight:300;color:var(--muted);max-width:310px;line-height:1.72;margin-top:16px}
+
+/* Specs */
+.sh-specs{position:absolute;right:7vw;bottom:12vh;z-index:3;pointer-events:none}
+.sh-sr{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:22px;opacity:0;transform:translateX(14px);transition:opacity .5s,transform .5s}
+.sh-sr.on{opacity:1;transform:none}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:36px;letter-spacing:.05em;color:var(--sand);line-height:1}
+.sl2{font-family:'Barlow Condensed',sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* Progress + step */
+.sh-prog{position:absolute;right:7vw;top:50%;transform:translateY(-50%);z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px}
+.shpbar{width:2px;height:100px;background:var(--bord);border-radius:2px;overflow:hidden}
+.shpfill{height:0%;background:linear-gradient(to bottom,var(--rust),var(--dust));box-shadow:0 0 8px var(--rust);transition:height .12s}
+.shpn{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+
+/* ══ ATELIER ══ */
+#atelier{padding:100px 7vw;position:relative;z-index:2;border-top:1px solid var(--bord)}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:56px;background:var(--bord)}
+.ac{background:var(--black);padding:48px 40px;position:relative;overflow:hidden;transition:background .25s;cursor:default}
+.ac:hover{background:var(--smoke)}
+.ac::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--rust),transparent);transform:scaleX(0);transform-origin:left;transition:transform .5s ease}
+.ac:hover::after{transform:scaleX(1)}
+.ac-num{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:.2em;color:var(--rust);margin-bottom:26px;display:block}
+.ac-t{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,2.8vw,38px);letter-spacing:.03em;color:var(--sand);margin-bottom:16px;line-height:1.05}
+.ac-b{font-size:14px;font-weight:300;color:var(--muted);line-height:1.72;max-width:360px}
+.ac-p{margin-top:28px;font-family:'Barlow Condensed',sans-serif;font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--dust);display:flex;align-items:center;gap:12px}
+.ac-p::before{content:'';flex:0 0 18px;height:1px;background:var(--dust)}
+.ac.wide{grid-column:span 2}
+.ac.wide .ac-b{max-width:580px}
+
+/* ══ CTA ══ */
+#cta{position:relative;z-index:2;min-height:70vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:80px 7vw;overflow:hidden}
+.cta-bg-vid{position:absolute;inset:0;z-index:0}
+#cta-video{width:100%;height:100%;object-fit:cover;filter:saturate(1.1) brightness(.38)}
+.cta-ov{position:absolute;inset:0;z-index:1;background:linear-gradient(to right,rgba(6,5,10,.97) 0%,rgba(6,5,10,.75) 45%,rgba(6,5,10,.2) 80%,transparent 100%)}
+.cta-cnt{position:relative;z-index:2}
+.cta-t{font-family:'Bebas Neue',sans-serif;font-size:clamp(54px,8vw,110px);letter-spacing:.02em;line-height:.92;color:var(--sand);text-shadow:0 2px 30px rgba(200,68,26,.3)}
+.cta-t em{font-style:normal;color:var(--rust)}
+.cta-sub{font-size:15px;font-weight:300;color:var(--muted);max-width:370px;margin:20px 0 36px;line-height:1.72}
+.cta-btns{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.btn-out{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.1em;padding:12px 36px;background:transparent;color:var(--sand);border:1.5px solid rgba(232,212,160,.25);cursor:pointer;transition:.2s;text-decoration:none}
+.btn-out:hover{border-color:var(--dust)}
+
+footer{position:relative;z-index:2;border-top:1px solid var(--bord);padding:28px 7vw;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+.fc{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.06em;color:var(--dim)}
+.fl{display:flex;gap:20px}
+.fl a{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-decoration:none;transition:.2s}
+.fl a:hover{color:var(--sand)}
+.fa{font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:.05em;color:var(--dim);text-align:right}
+.fa strong{color:var(--rust)}
+
+/* REVEAL */
+.rev{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.rev.on{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="cur-o"></div>
+<div id="prog"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">BAOL<em>.</em>MOTO<sup>DKR</sup></a>
+  <div class="nav-r">
+    <a href="#catalogue">Catalogue</a>
+    <a href="#showroom">Showroom</a>
+    <a href="#atelier">Atelier</a>
+    <a href="tel:+221771234567" class="nav-cta">+221 77 123 45 67</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════
+     HERO — VRAIE VIDÉO DE COURSE MOTO
+══════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-video-wrap">
+    <!-- Vraie vidéo course moto depuis Pexels — libre de droits, 1080p 60fps -->
+    <video
+      id="hero-video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster="https://images.pexels.com/videos/30337995/pexels-photo-30337995.jpeg?auto=compress&cs=tinysrgb&dpr=1&w=1920"
+    >
+      <!-- Source principale — high speed motorcycle racing on outdoor circuit -->
+      <source src="https://videos.pexels.com/video-files/30337995/13004659_1920_1080_60fps.mp4" type="video/mp4">
+      <!-- Fallback 1 — multiple riders tight race -->
+      <source src="https://videos.pexels.com/video-files/30398227/13027600_1920_1080_60fps.mp4" type="video/mp4">
+      <!-- Fallback 2 -->
+      <source src="https://videos.pexels.com/video-files/30337826/13004299_1920_1080_60fps.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="hero-grad-left"></div>
+  <div class="hero-grad-bottom"></div>
+  <div class="hero-vignette"></div>
+
+  <!-- Mute/Sound control -->
+  <button class="hero-sound" id="sound-btn" onclick="toggleSound()">
+    <span class="sound-icon" id="sound-icon">🔇</span>
+    <span id="sound-txt">Son</span>
+  </button>
+
+  <div class="hero-content">
+    <div class="hero-tag"><span class="htdot"></span>Dakar · Médina · Stock live</div>
+    <h1>
+      ROULE<br>
+      <span class="stk">VITE</span><br>
+      <span class="red">DKR</span>
+    </h1>
+    <div class="hero-sep"></div>
+    <p class="hero-sub">
+      Les meilleures machines au Sénégal.<br>
+      <strong>Yamaha, Honda, Bajaj</strong> — neuves & occasion.<br>
+      Réparation, pièces, livraison 24h.
+    </p>
+    <div class="hero-btns">
+      <a href="#catalogue" class="btn-main">Voir les motos</a>
+      <a href="#showroom" class="btn-ghost">Showroom →</a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hs"><div class="n">240<sup>+</sup></div><div class="l">En stock</div></div>
+    <div class="hs"><div class="n">16<sup>k</sup></div><div class="l">Clients</div></div>
+    <div class="hs"><div class="n">15<sup>ans</sup></div><div class="l">Expertise</div></div>
+  </div>
+
+  <div class="scroll-cue"><span>Défiler</span><div class="sb"></div></div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mq-t">
+    <span class="mq-i">Yamaha MT-15</span><span class="mq-i">Honda CB150R</span><span class="mq-i">Bajaj Pulsar 200NS</span><span class="mq-i">TVS Apache 200</span><span class="mq-i">Honda CG 125</span><span class="mq-i">Livraison Dakar</span><span class="mq-i">Pièces d'origine</span><span class="mq-i">Financement</span>
+    <span class="mq-i">Yamaha MT-15</span><span class="mq-i">Honda CB150R</span><span class="mq-i">Bajaj Pulsar 200NS</span><span class="mq-i">TVS Apache 200</span><span class="mq-i">Honda CG 125</span><span class="mq-i">Livraison Dakar</span><span class="mq-i">Pièces d'origine</span><span class="mq-i">Financement</span>
+  </div>
+</div>
+
+<!-- CATALOGUE -->
+<section id="catalogue">
+  <div class="cat-h rev">
+    <div><div class="sl">Nos machines</div><h2 class="st">CATALOGUE <em>2025</em></h2></div>
+    <a href="#" class="see-all">Voir tout →</a>
+  </div>
+  <div class="pg">
+
+    <!-- Card 1 BIG — vidéo racing -->
+    <div class="pc big rev d1">
+      <video class="pc-video" autoplay muted loop playsinline>
+        <source src="https://videos.pexels.com/video-files/30338956/13005174_1920_1080_60fps.mp4" type="video/mp4">
+      </video>
+      <div class="pc-info">
+        <div class="pc-badge">Best seller</div>
+        <div class="pc-name">YAMAHA MT-15 2024</div>
+        <div class="pc-specs">155cc · VVA · Deltabox · 19.3ch · 141kg</div>
+        <div class="pc-bot"><div class="pc-price">3 850 000<span>FCFA</span></div><button class="pc-btn">Voir →</button></div>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="pc rev d2">
+      <video class="pc-video" autoplay muted loop playsinline>
+        <source src="https://videos.pexels.com/video-files/30338723/13004528_1920_1080_60fps.mp4" type="video/mp4">
+      </video>
+      <div class="pc-info">
+        <div class="pc-badge">Nouveau 2025</div>
+        <div class="pc-name">HONDA CB150R</div>
+        <div class="pc-specs">150cc · Injection · 17ch</div>
+        <div class="pc-bot"><div class="pc-price">2 900 000<span>FCFA</span></div><button class="pc-btn">Voir →</button></div>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="pc rev d3">
+      <video class="pc-video" autoplay muted loop playsinline>
+        <source src="https://videos.pexels.com/video-files/30338269/13004617_1920_1080_60fps.mp4" type="video/mp4">
+      </video>
+      <div class="pc-info">
+        <div class="pc-badge">Promo</div>
+        <div class="pc-name">BAJAJ PULSAR 200NS</div>
+        <div class="pc-specs">199cc · 6 vit · 23.5ch</div>
+        <div class="pc-bot"><div class="pc-price">2 450 000<span>FCFA</span></div><button class="pc-btn">Voir →</button></div>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="pc rev d2">
+      <video class="pc-video" autoplay muted loop playsinline>
+        <source src="https://videos.pexels.com/video-files/30337969/13004643_1920_1080_60fps.mp4" type="video/mp4">
+      </video>
+      <div class="pc-info">
+        <div class="pc-badge">Disponible</div>
+        <div class="pc-name">TVS APACHE 200</div>
+        <div class="pc-specs">197cc · ABS · Injection</div>
+        <div class="pc-bot"><div class="pc-price">2 200 000<span>FCFA</span></div><button class="pc-btn">Voir →</button></div>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="pc rev d3">
+      <video class="pc-video" autoplay muted loop playsinline>
+        <source src="https://videos.pexels.com/video-files/30337835/13004303_1920_1080_60fps.mp4" type="video/mp4">
+      </video>
+      <div class="pc-info">
+        <div class="pc-badge">Occasion</div>
+        <div class="pc-name">HONDA CG 125</div>
+        <div class="pc-specs">125cc · 4 vit · Fiable</div>
+        <div class="pc-bot"><div class="pc-price">850 000<span>FCFA</span></div><button class="pc-btn">Voir →</button></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="feat rev"><div class="feat-n">01</div><div class="feat-t">Stock physique</div><p class="feat-b">Showroom à la Médina 7j/7. Venez voir et tester avant d'acheter.</p></div>
+  <div class="feat rev d1"><div class="feat-n">02</div><div class="feat-t">Financement</div><p class="feat-b">3, 6 ou 12 mensualités. En partenariat avec les banques locales.</p></div>
+  <div class="feat rev d2"><div class="feat-n">03</div><div class="feat-t">Pièces d'origine</div><p class="feat-b">Import direct constructeurs. Authenticité garantie sur chaque pièce.</p></div>
+  <div class="feat rev d3"><div class="feat-n">04</div><div class="feat-t">Livraison Dakar</div><p class="feat-b">À domicile sur tout Dakar en 24h. Mise en service incluse.</p></div>
+</section>
+
+<!-- SHOWROOM VIDÉO IMMERSIF -->
+<section id="showroom">
+  <div class="sh-sticky">
+    <div class="sh-video-wrap">
+      <video id="sh-video" autoplay muted loop playsinline>
+        <source src="https://videos.pexels.com/video-files/30398351/13027706_1920_1080_60fps.mp4" type="video/mp4">
+        <source src="https://videos.pexels.com/video-files/30337826/13004299_1920_1080_60fps.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="sh-ov"></div>
+    <div class="sh-glow"></div>
+
+    <div class="sh-ui">
+      <div class="sh-lbl" id="sh-lbl">Showroom live — Yamaha MT-15 2024</div>
+      <div class="sh-h" id="sh-h">CHAQUE<br><span class="o">DÉTAIL</span><br>COMPTE</div>
+      <p class="sh-p" id="sh-p">155cc VVA, cadre Deltabox aluminium, fourches inversées 41mm — taillée pour les routes de Dakar.</p>
+    </div>
+
+    <div class="sh-specs">
+      <div class="sh-sr" id="sr1"><div class="sv">155cc</div><div class="sl2">Cylindrée</div></div>
+      <div class="sh-sr" id="sr2"><div class="sv">19.3ch</div><div class="sl2">Puissance</div></div>
+      <div class="sh-sr" id="sr3"><div class="sv">141kg</div><div class="sl2">Poids</div></div>
+    </div>
+
+    <div class="sh-prog">
+      <span style="font-family:'Barlow Condensed',sans-serif;font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);writing-mode:vertical-rl">SCROLL</span>
+      <div class="shpbar"><div class="shpfill" id="shpf"></div></div>
+      <span class="shpn" id="shpn">01/03</span>
+    </div>
+  </div>
+</section>
+
+<!-- ATELIER -->
+<section id="atelier">
+  <div class="rev"><div class="sl">Atelier & Services</div><h2 class="st">ON S'OCCUPE <em>DE TOUT</em></h2></div>
+  <div class="ag">
+    <div class="ac rev d1">
+      <span class="ac-num">01 — MÉCANIQUE</span>
+      <h3 class="ac-t">Révision complète</h3>
+      <p class="ac-b">Vidange huile moteur, remplacement filtres, bougies, réglage carburation, tension de chaîne. Intervenant certifié Yamaha et Honda.</p>
+      <div class="ac-p">Dès 25 000 FCFA</div>
+    </div>
+    <div class="ac rev d2">
+      <span class="ac-num">02 — ÉLECTRONIQUE</span>
+      <h3 class="ac-t">Diagnostic & câblage</h3>
+      <p class="ac-b">Scan OBD, lecture codes défauts, réparation faisceau électrique. Outillage de diagnostic professionnel importé directement de Yamaha Motor Europe.</p>
+      <div class="ac-p">Dès 15 000 FCFA</div>
+    </div>
+    <div class="ac rev d1">
+      <span class="ac-num">03 — CARROSSERIE</span>
+      <h3 class="ac-t">Peinture & débosselage</h3>
+      <p class="ac-b">Débosselage sans peinture, retouches, peinture cabine, kit décor custom. Finition professionnelle en cabine thermostatée.</p>
+      <div class="ac-p">Sur devis</div>
+    </div>
+    <div class="ac rev d2">
+      <span class="ac-num">04 — ADMINISTRATIF</span>
+      <h3 class="ac-t">Immatriculation clé en main</h3>
+      <p class="ac-b">Immatriculation ANSD, assurance, carte grise — toutes les démarches prises en charge. Vous repartez avec une moto légale et assurée le jour même.</p>
+      <div class="ac-p">Inclus à l'achat</div>
+    </div>
+    <div class="ac wide rev d1">
+      <span class="ac-num">05 — STOCK & GARANTIE</span>
+      <h3 class="ac-t">5 000 références — 12 mois de garantie constructeur</h3>
+      <p class="ac-b">Pièces importées directement des constructeurs. Authenticité garantie sur chaque pièce vendue. Toutes les motos neuves bénéficient d'une garantie 12 mois avec SAV sur place à Dakar. Nous ne vendons pas de contrefaçons.</p>
+      <div class="ac-p">Garantie 12 mois sur motos neuves</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA avec vidéo -->
+<section id="cta">
+  <div class="cta-bg-vid">
+    <video id="cta-video" autoplay muted loop playsinline>
+      <source src="https://videos.pexels.com/video-files/30398227/13027600_1920_1080_60fps.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="cta-ov"></div>
+  <div class="cta-cnt">
+    <h2 class="cta-t rev">PRÊTE À<br><em>ROULER ?</em></h2>
+    <p class="cta-sub rev d1">Showroom ouvert tous les jours. Wolof, Français, Anglais. Venez, on trouve votre moto.</p>
+    <div class="cta-btns rev d2">
+      <a href="tel:+221771234567" class="btn-main">Appeler maintenant</a>
+      <a href="#catalogue" class="btn-out">Voir le catalogue</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="fc">© 2025 BAOL MOTO — Dakar, Sénégal</span>
+  <nav class="fl"><a href="#">WhatsApp</a><a href="#">Facebook</a><a href="#">Instagram</a></nav>
+  <div class="fa"><strong>Médina, Rue 22 × Av. Blaise Diagne</strong><br>Lun–Sam 8h–19h · Dim 9h–14h</div>
+</footer>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────────────
+const cur=document.getElementById('cur'),curO=document.getElementById('cur-o');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+setInterval(()=>{curO.style.left=mx+'px';curO.style.top=my+'px';},65);
+document.querySelectorAll('a,button,.pc,.ac,.feat').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// ── SOUND TOGGLE ──────────────────────────────────────────────
+let muted=true;
+function toggleSound(){
+  muted=!muted;
+  const v=document.getElementById('hero-video');
+  v.muted=muted;
+  document.getElementById('sound-icon').textContent=muted?'🔇':'🔊';
+  document.getElementById('sound-txt').textContent=muted?'Son':'Muet';
+}
+
+// ── NAV + PROGRESS ─────────────────────────────────────────────
+window.addEventListener('scroll',()=>{
+  document.getElementById('prog').style.transform=`scaleX(${scrollY/(document.body.scrollHeight-innerHeight)})`;
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>60);
+  updateShowroom();
+});
+
+// ── SHOWROOM SCROLL ────────────────────────────────────────────
+const SH_STATES=[
+  {
+    lbl:'Showroom live — Yamaha MT-15 2024',
+    h:'CHAQUE<br><span class="o">DÉTAIL</span><br>COMPTE',
+    p:'155cc VVA, cadre Deltabox aluminium, fourches inversées 41mm — engineered pour Dakar.',
+    specs:['155cc','19.3ch','141kg'],labels:['Cylindrée','Puissance','Poids'],
+    vid:'https://videos.pexels.com/video-files/30398351/13027706_1920_1080_60fps.mp4'
+  },
+  {
+    lbl:'En piste — accélération 0 à 100',
+    h:'VITESSE<br><span class="o">BRUTE</span><br>DAKAR',
+    p:'Boîte 6 rapports, transmission chaîne 428. 0 à 100 km/h en 8.4 secondes.',
+    specs:['8.4s','6 vit','100km/h'],labels:['0→100','Boîte','Vmax'],
+    vid:'https://videos.pexels.com/video-files/30337826/13004299_1920_1080_60fps.mp4'
+  },
+  {
+    lbl:'Course — le circuit de Dakar',
+    h:'ROULE<br><span class="o">CHAQUE</span><br>JOUR',
+    p:'Conçue pour la ville et la piste. Frein disque avant 282mm, ABS disponible.',
+    specs:['282mm','ABS','17"'],labels:['Frein AV','Système','Jante'],
+    vid:'https://videos.pexels.com/video-files/30338945/13005182_1920_1080_60fps.mp4'
+  }
+];
+let shStep=-1;
+const shSpecs=[document.getElementById('sr1'),document.getElementById('sr2'),document.getElementById('sr3')];
+
+function getShProg(){
+  const sec=document.getElementById('showroom');
+  const r=sec.getBoundingClientRect();
+  return Math.max(0,Math.min(1,-r.top/(sec.offsetHeight-innerHeight)));
+}
+
+function updateShowroom(){
+  const sp=getShProg();
+  document.getElementById('shpf').style.height=(sp*100)+'%';
+  const step=Math.min(2,Math.floor(sp*3));
+  if(step!==shStep){
+    shStep=step;
+    const s=SH_STATES[step];
+    document.getElementById('sh-lbl').textContent=s.lbl;
+    document.getElementById('sh-h').innerHTML=s.h;
+    document.getElementById('sh-p').textContent=s.p;
+    shSpecs.forEach((el,j)=>{
+      el.querySelector('.sv').textContent=s.specs[j];
+      el.querySelector('.sl2').textContent=s.labels[j];
+      el.classList.remove('on');
+      setTimeout(()=>el.classList.add('on'),80+j*100);
+    });
+    // Changer la vidéo de fond
+    const vid=document.getElementById('sh-video');
+    vid.style.opacity='0';
+    vid.style.transition='opacity .5s';
+    setTimeout(()=>{
+      vid.src=s.vid;
+      vid.load();
+      vid.play();
+      vid.style.opacity='1';
+    },300);
+    document.getElementById('shpn').textContent=`0${step+1}/03`;
+  }
+}
+
+// Init specs
+shSpecs.forEach((el,j)=>setTimeout(()=>el.classList.add('on'),200+j*100));
+
+// ── SCROLL REVEAL ───────────────────────────────────────────────
+const obs=new IntersectionObserver(
+  entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),
+  {threshold:.08}
+);
+document.querySelectorAll('.rev').forEach(el=>obs.observe(el));
+
+// ── VIDEO INTERSECTION — pause cards hors écran pour perf ──────
+const vidObs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    const vid=e.target.querySelector('video.pc-video');
+    if(!vid)return;
+    if(e.isIntersecting){vid.play();}else{vid.pause();}
+  });
+},{threshold:.1});
+document.querySelectorAll('.pc').forEach(el=>vidObs.observe(el));
+</script>
+</body>
+</html>
