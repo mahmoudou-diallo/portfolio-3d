@@ -1,30 +1,25 @@
 # Portfolio 3D — Mahmoudou Diallo
 
-Portfolio personnel avec personnage 3D animé, construit en HTML/CSS/JS pur.
+Portfolio en ligne : https://portfolio-hamoud.netlify.app/
 
-## Demo
+---
 
-https://mahmoudou-diallo.github.io/portfolio-3d
+Ce repo contient aussi un projet client : **BAOL MOTO Dakar** — site vitrine pour vendeur de motos, avec vidéo hero plein écran, catalogue interactif et design cinématique.
 
 ## Ce qu'il y a dedans
 
 - Personnage 3D Mixamo (Michelle.glb) avec animations Dance, Walk, Run
-- Three.js r149 — chargement GLB embarqué en base64, zéro dépendance externe
+- Three.js r149 — GLB embarqué en base64, zéro dépendance externe
 - Scroll reveal, cursor personnalisé, bande défilante
 - Sections : Hero, Profil, Projets, Parcours, Contact
 - Responsive mobile/tablette/desktop
+- BAOL MOTO — landing page vidéo hero, Bebas Neue, design sombre
 
 ## Stack
 
-- Three.js r149
-- GLTFLoader — animations Mixamo injectées via pygltflib
-- HTML/CSS/JS pur
-- Netlify / GitHub Pages
-
-## Lancer en local
-
-Ouvrir index.html directement dans le navigateur — aucune installation requise.
+- Three.js r149 · GLTFLoader · pygltflib
+- HTML/CSS/JS pur · Netlify · GitHub Pages
 
 ## Auteur
 
-Mahmoudou Diallo · [LinkedIn](https://www.linkedin.com/in/mahmoudou-diallo-qhse) · matzodiallo02@gmail.com
+Mahmoudou Diallo · linkedin.com/in/mahmoudou-diallo-qhse · matzodiallo02@gmail.com
